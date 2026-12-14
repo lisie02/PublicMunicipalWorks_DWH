@@ -1,0 +1,89 @@
+Pager usage is off.
+SET
+################ ESCENARIO ################
+SELECT 5
+INSERT 0 5
+SELECT 5
+ n |                     ruta_r2                     | problema_sembrado 
+---+-------------------------------------------------+-------------------
+ 1 | obras/OBRA-0001/INF-OBRA-0001-202405/foto-1.jpg | correcta
+ 2 | obras/OBRA-0001/INF-OBRA-0001-202406/foto-2.jpg | correcta
+ 3 | obras/OBRA-0001/INF-OBRA-0001-202407/foto-3.jpg | faltante
+ 4 | obras/OBRA-0001/INF-OBRA-0001-202408/foto-4.jpg | alterada
+ 5 | obras/OBRA-0001/INF-OBRA-0001-202409/foto-5.jpg | incompleta
+(5 rows)
+
+################ ANTES (esquema original) ################
+Columnas de imagenes_informe: no hay hash, estado ni fecha de verificacion
+   column_name   
+-----------------
+ id_imagen
+ id_informe
+ url_publica
+ ruta_r2
+ nombre_original
+ tipo_mime
+ tamaño_bytes
+ fecha_subida
+(8 rows)
+
+Objetos de verificacion de evidencias en la base (0 = no existe ningun mecanismo):
+ objetos_de_verificacion 
+-------------------------
+                       0
+(1 row)
+
+Problemas que la base puede detectar: 0 de 4 sembrados. Las 5 referencias se ven igual de validas:
+ nombre_original |                     ruta_r2                     | tamaño_bytes 
+-----------------+-------------------------------------------------+--------------
+ foto-1.jpg      | obras/OBRA-0001/INF-OBRA-0001-202405/foto-1.jpg |           32
+ foto-2.jpg      | obras/OBRA-0001/INF-OBRA-0001-202406/foto-2.jpg |           32
+ foto-3.jpg      | obras/OBRA-0001/INF-OBRA-0001-202407/foto-3.jpg |           32
+ foto-4.jpg      | obras/OBRA-0001/INF-OBRA-0001-202408/foto-4.jpg |           32
+ foto-5.jpg      | obras/OBRA-0001/INF-OBRA-0001-202409/foto-5.jpg |            0
+(5 rows)
+
+################ SE APLICA LA MEJORA ################
+BEGIN
+ALTER TABLE
+ALTER TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE VIEW
+COMMIT
+UPDATE 4
+INSERT 0 5
+################ DESPUES ################
+Verificacion ejecutada por un supervisor:
+ resultado  | evidencias 
+------------+------------
+ alterada   |          1
+ faltante   |          1
+ huerfana   |          1
+ incompleta |          1
+ verificada |          2
+(5 rows)
+
+Alertas con obra, informe y archivo:
+  id_obra  |      id_informe      | nombre_original |                     ruta_r2                     | resultado  |       accion       
+-----------+----------------------+-----------------+-------------------------------------------------+------------+--------------------
+ OBRA-0001 | INF-OBRA-0001-202408 | foto-4.jpg      | obras/OBRA-0001/INF-OBRA-0001-202408/foto-4.jpg | alterada   | reintentar_carga
+ OBRA-0001 | INF-OBRA-0001-202407 | foto-3.jpg      | obras/OBRA-0001/INF-OBRA-0001-202407/foto-3.jpg | faltante   | reintentar_carga
+           |                      |                 | obras/sin-referencia/foto-huerfana.jpg          | huerfana   | solicitar_revision
+ OBRA-0001 | INF-OBRA-0001-202409 | foto-5.jpg      | obras/OBRA-0001/INF-OBRA-0001-202409/foto-5.jpg | incompleta | reintentar_carga
+(4 rows)
+
+Estado guardado en cada referencia:
+ nombre_original | estado_verificacion | verificada_en_fecha 
+-----------------+---------------------+---------------------
+ foto-1.jpg      | verificada          | t
+ foto-2.jpg      | verificada          | t
+ foto-3.jpg      | faltante            | t
+ foto-4.jpg      | alterada            | t
+ foto-5.jpg      | incompleta          | t
+(5 rows)
+
+psql:prueba_antes_despues.sql:85: NOTICE:  OK: los 4 problemas sembrados se detectaron (antes: 0 de 4); 2 archivos correctos verificados
+DO
